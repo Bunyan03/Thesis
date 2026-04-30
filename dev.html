@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Panel – Radial UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --panel: rgba(255, 255, 255, 0.035);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #ffffff;
+      --muted: #8c909c;
+      --green: #00e676;
+      --red: #ff3b3b;
+      --yellow: #fabb2a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #a0a5b5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--panel);
+      padding: 0.4rem 0.9rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .dot.disconnected {
+      color: var(--red);
+      background: var(--red);
+    }
+
+    .dot.connecting {
+      color: var(--yellow);
+      background: var(--yellow);
+      animation: pulse 1s infinite;
+    }
+
+    .dot.connected {
+      color: var(--green);
+      background: var(--green);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.5
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .row label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      min-width: 28px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"] {
+      max-width: 100px;
+    }
+
+    input:focus {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    button {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    button:hover {
+      background: #ddd;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .ui-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .ui-block {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+    }
+
+    .ui-block-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .ui-block-header input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--green);
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .field-row label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      min-width: 20px;
+      text-align: right;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      opacity: 0.75;
+      margin-top: 0.4rem;
+    }
+
+    /* FORK Game Panel */
+    .phase-badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(250, 187, 42, 0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 187, 42, 0.3);
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-item .s-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 0.1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .stat-item .s-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .player-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .p-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+    }
+
+    .p-card.active-turn {
+      border-color: #00e676;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.25);
+    }
+
+    .p-card .p-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .p-card .p-role {
+      font-size: 0.7rem;
+      color: #888;
+      margin-bottom: 0.3rem;
+    }
+
+    .p-card .p-bal {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    .p-card .p-last {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .log-area {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem;
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #9ba3b5;
+      line-height: 1.7;
+    }
+
+    .log-area div:first-child {
+      color: #fff;
+    }
+
+    .game-btns {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.8rem;
+    }
+
+    .game-btns button {
+      font-size: 0.8rem;
+      padding: 0.45rem 0.9rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .game-btns button:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .game-btns button.danger {
+      border-color: rgba(255, 59, 59, 0.4);
+      color: #ff3b3b;
+    }
+
+    .card-preview {
+      background: rgba(250, 187, 42, 0.08);
+      border: 1px solid rgba(250, 187, 42, 0.25);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-top: 0.7rem;
+      display: none;
+    }
+
+    .card-preview h4 {
+      font-size: 0.8rem;
+      color: var(--yellow);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-preview p {
+      font-size: 0.75rem;
+      color: #bbb;
+      line-height: 1.5;
+    }
+
+    .tts-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.2rem 0;
+    }
+
+    .tts-toggle-row .tts-label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .tts-toggle-row .tts-label strong {
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .tts-toggle-row .tts-label span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Pill toggle switch */
+    .pill-switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .pill-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .pill-switch .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s;
+    }
+
+    .pill-switch .slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .pill-switch input:checked+.slider {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .pill-switch input:checked+.slider::before {
+      transform: translateX(24px);
+    }
+
+    .tts-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.6rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 99px;
+      background: rgba(255, 59, 59, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(255, 59, 59, 0.25);
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .tts-status-badge.on {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--green);
+      border-color: rgba(0, 230, 118, 0.25);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Developer Panel</h1>
+    <div class="status-indicator">
+      <div id="connection-dot" class="dot disconnected"></div>
+      <span id="connection-text">Disconnected</span>
+    </div>
+  </header>
+
+  <!-- Connection -->
+  <div class="card">
+    <h3>WebSocket Connection</h3>
+    <div class="row">
+      <input type="text" id="ws-url" value="ws://localhost:9980" />
+      <button id="btn-connect">Connect</button>
+    </div>
+    <p class="hint">Connects directly to TouchDesigner Web Server DAT. Changes broadcast to the projection window.</p>
+  </div>
+
+  <!-- Global Scale -->
+  <div class="card">
+    <h3>Global Scale (Radial UI)</h3>
+    <div class="row">
+      <label>X</label>
+      <input type="number" id="global-scale-x" step="0.05" value="1.0" min="0.1" max="5" />
+      <label>Y</label>
+      <input type="number" id="global-scale-y" step="0.05" value="1.0" min="0.1" max="5" />
+    </div>
+    <h3 style="margin-top: 1rem;">Circle Scale (Pre-Game)</h3>
+    <div class="row">
+      <label>X</label>
+      <input type="number" id="circle-scale-x" step="0.05" value="1.0" min="0.1" max="5" />
+      <label>Y</label>
+      <input type="number" id="circle-scale-y" step="0.05" value="1.0" min="0.1" max="5" />
+    </div>
+  </div>
+
+  <!-- 4 UI Blocks -->
+  <div class="card">
+    <h3>UI Layout — 4 Instances (X/Y from TD, A = Cursor)</h3>
+    <div class="ui-grid" id="ui-layout-options-container"></div>
+  </div>
+
+  <!-- Narrator / TTS -->
+  <div class="card">
+    <h3>Narrator / TTS</h3>
+    <div class="tts-toggle-row">
+      <div class="tts-label">
+        <strong>Narrator Voice</strong>
+        <span>OFF by default — intro plays once 4 players confirm</span>
+      </div>
+      <label class="pill-switch">
+        <input type="checkbox" id="tts-toggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="tts-status-badge" id="tts-badge">
+      <span>⏻</span> <span id="tts-badge-text">TTS OFF</span>
+    </div>
+    <p class="hint" style="margin-top:0.5rem;">Turning ON will ask to reset the game so the intro narration plays from
+      the start.</p>
+  </div>
+
+  <!-- TD-Repel Visuals -->
+  <div class="card">
+    <h3>TD-Repel Visuals</h3>
+    <div class="row">
+      <label>Mode</label>
+      <select id="td-repel-mode"
+        style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: #fff; padding: 0.55rem 0.8rem; border-radius: 8px; flex: 1;">
+        <option value="matrix">Digital River (Matrix)</option>
+        <option value="text">Text Paragraph</option>
+        <option value="plexus">Plexus (Falling Nodes)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Radius</label><input type="number" id="td-repel-radius" step="10" min="50" max="600" />
+      <label>Circles</label><input type="number" id="td-repel-count" step="1" min="1" max="6" />
+      <label>Strength</label><input type="number" id="td-repel-strength" step="1000" min="1000" max="25000" />
+    </div>
+    <div class="row">
+      <label>Spring</label><input type="number" id="td-repel-spring" step="0.01" min="0.001" max="0.2" />
+      <label>Damping</label><input type="number" id="td-repel-damping" step="0.01" min="0.5" max="0.99" />
+    </div>
+    <div class="row">
+      <label>Speed</label><input type="number" id="td-repel-speed" step="1" min="1" max="50" />
+      <label>P. Count</label><input type="number" id="td-repel-pcount" step="100" min="500" max="8000" />
+      <label>Font</label><input type="number" id="td-repel-font" step="1" min="8" max="60" />
+    </div>
+    <div class="row" style="margin-top:0.5rem;">
+      <button onclick="window.open('td-repel/index.html', '_blank')">↗ Open TD-Repel Window</button>
+    </div>
+  </div>
+
+  <!-- FORK Game State Panel -->
+  <div class="card" id="game-panel">
+    <h3>FORK — Game State</h3>
+    <div class="stat-row">
+      <div class="stat-item"><span class="s-label">Round</span><span class="s-val" id="g-round">1 / 10</span></div>
+      <div class="stat-item"><span class="s-label">Phase</span><span class="s-val"><span class="phase-badge"
+            id="g-phase">START_ROUND</span></span></div>
+      <div class="stat-item"><span class="s-label">Treasury</span><span class="s-val" id="g-treasury">100 TK</span>
+      </div>
+      <div class="stat-item"><span class="s-label">Security</span><span class="s-val" id="g-security">5</span></div>
+      <div class="stat-item"><span class="s-label">Turn</span><span class="s-val" id="g-turn">—</span></div>
+    </div>
+    <div class="player-cards" id="g-players"></div>
+    <div class="card-preview" id="g-card">
+      <h4 id="g-card-title"></h4>
+      <p id="g-card-a"></p>
+      <p id="g-card-b"></p>
+    </div>
+    <div class="log-area" id="g-log"></div>
+    <div class="game-btns">
+      <button onclick="bc.postMessage({type:'restart_intro'})"
+        style="border-color:rgba(250,187,42,0.4);color:var(--yellow);">↻ Restart Intro</button>
+      <button onclick="bc.postMessage({type:'restart_tutorial'})"
+        style="border-color:rgba(52,211,153,0.4);color:#34d399;">▶ Restart Tutorial</button>
+      <button onclick="bc.postMessage({type:'game_reset'})" class="danger">↺ Reset Game</button>
+      <button onclick="bc.postMessage({type:'game_dispatch', action:{type:'START_ROUND_PAYOUTS'}})">▷ Start
+        Round</button>
+      <button onclick="bc.postMessage({type:'game_dispatch', action:{type:'ACTION_WORK_MINT'}})">⛏ Force Work</button>
+      <button onclick="bc.postMessage({type:'game_dispatch', action:{type:'ACTION_SECURE'}})">◉ Force Secure</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------
+    // BroadcastChannel: sends commands to the main window
+    // -------------------------------------------------------
+    const bc = new BroadcastChannel('radial_dev');
+
+    function broadcast(payload) {
+      bc.postMessage(payload);
+    }
+
+    // -------------------------------------------------------
+    // Connection status mirroring (receive from main window)
+    // -------------------------------------------------------
+    const dot = document.getElementById('connection-dot');
+    const text = document.getElementById('connection-text');
+
+    const ROLE_ICONS = { miner: '⛏', whale: '◈', developer: '⌂', validator: '◉' };
+    const ROLE_COLORS = { miner: '#60a5fa', whale: '#a78bfa', developer: '#34d399', validator: '#fb923c' };
+
+    bc.addEventListener('message', (e) => {
+      if (e.data.type === 'connection_state') {
+        dot.className = 'dot ' + e.data.state;
+        text.textContent = e.data.label;
+      }
+      if (e.data.type === 'settings_update') {
+        const s = e.data.settings;
+        s.forEach((ui, i) => {
+          const xI = document.getElementById(`ui-pos-x-${i}`);
+          const yI = document.getElementById(`ui-pos-y-${i}`);
+          const aI = document.getElementById(`ui-pos-a-${i}`);
+          if (xI) xI.value = ui.x.toFixed(3);
+          if (yI) yI.value = ui.y.toFixed(3);
+          if (aI) aI.value = ui.a.toFixed(2);
+        });
+      }
+      if (e.data.type === 'game_state_update') {
+        renderGameState(e.data.gameState);
+      }
+    });
+
+    function renderGameState(gs) {
+      const el = (id) => document.getElementById(id);
+      if (el('g-round')) el('g-round').textContent = `${gs.round} / ${gs.settings.maxRounds}`;
+      if (el('g-phase')) el('g-phase').textContent = gs.phase;
+      if (el('g-treasury')) el('g-treasury').textContent = `${gs.treasury} TK`;
+      if (el('g-security')) el('g-security').textContent = gs.securityLevel;
+      if (el('g-turn')) el('g-turn').textContent = gs.phase === 'TURN' ? `${gs.players[gs.currentTurnPlayerIndex]?.name || '—'}` : gs.phase;
+
+      // Player cards
+      const pGrid = el('g-players');
+      if (pGrid) {
+        pGrid.innerHTML = gs.players.map((p, i) => `
+          <div class="p-card ${gs.currentTurnPlayerIndex === i && gs.phase === 'TURN' ? 'active-turn' : ''}">
+            <div class="p-name" style="color:${ROLE_COLORS[p.role]}">${ROLE_ICONS[p.role]} ${p.name}</div>
+            <div class="p-role">${p.role.toUpperCase()}</div>
+            <div class="p-bal">${p.balance} TK</div>
+            <div class="p-last">${p.history[0] ? (p.history[0].amount > 0 ? '+' : '') + p.history[0].amount + ' ' + p.history[0].reason : ''}</div>
+          </div>`).join('');
+      }
+
+      // Drawn card
+      const cardEl = el('g-card');
+      if (cardEl && gs.drawnCards && gs.drawnCards[0]) {
+        const c = gs.drawnCards[0];
+        cardEl.style.display = 'block';
+        el('g-card-title').textContent = `🃏 ${c.title}`;
+        el('g-card-a').textContent = `A: ${c.optionA.title}`;
+        el('g-card-b').textContent = `B: ${c.optionB.title}`;
+      } else if (cardEl) {
+        cardEl.style.display = 'none';
+      }
+
+      // Log
+      const logEl = el('g-log');
+      if (logEl && gs.logs) {
+        logEl.innerHTML = gs.logs.map(l => `<div>${l}</div>`).join('');
+      }
+    }
+
+    // -------------------------------------------------------
+    // Narrator / TTS toggle
+    // -------------------------------------------------------
+    (function initTtsToggle() {
+      const toggle = document.getElementById('tts-toggle');
+      const badge = document.getElementById('tts-badge');
+      const badgeTxt = document.getElementById('tts-badge-text');
+
+      // Mirror the persisted state into the checkbox on load
+      const saved = localStorage.getItem('tts_enabled') === '1';
+      toggle.checked = saved;
+      updateBadge(saved);
+
+      toggle.addEventListener('change', () => {
+        const nowOn = toggle.checked;
+
+        if (nowOn) {
+          // Turning ON — ask if they want to reset so intro plays
+          const doReset = confirm(
+            'TTS is now ON.\n\nReset the game so the intro narration plays from the beginning?'
+          );
+          localStorage.setItem('tts_enabled', '1');
+          broadcast({ type: 'tts_enabled', value: true, resetGame: doReset });
+        } else {
+          // Turning OFF — no reset needed
+          localStorage.setItem('tts_enabled', '0');
+          broadcast({ type: 'tts_enabled', value: false, resetGame: false });
+        }
+
+        updateBadge(nowOn);
+      });
+
+      function updateBadge(on) {
+        badge.className = 'tts-status-badge' + (on ? ' on' : '');
+        badgeTxt.textContent = on ? 'TTS ON — narrator ready' : 'TTS OFF — silent mode';
+      }
+    })();
+
+    // -------------------------------------------------------
+    // Connection button → tell main window to connect/reconnect
+    // -------------------------------------------------------
+    document.getElementById('btn-connect').addEventListener('click', () => {
+      const url = document.getElementById('ws-url').value.trim();
+      saveDevSetting('wsUrl', url);
+      broadcast({ type: 'connect', url });
+    });
+    document.getElementById('ws-url').addEventListener('change', (e) => saveDevSetting('wsUrl', e.target.value));
+
+    // -------------------------------------------------------
+    // Global & Circle scale
+    // -------------------------------------------------------
+    document.getElementById('global-scale-x').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 1.0;
+      saveDevSetting('globalScaleX', val);
+      broadcast({ type: 'global_scale_x', value: val });
+    });
+    document.getElementById('global-scale-y').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 1.0;
+      saveDevSetting('globalScaleY', val);
+      broadcast({ type: 'global_scale_y', value: val });
+    });
+    document.getElementById('circle-scale-x').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 1.0;
+      saveDevSetting('circleScaleX', val);
+      broadcast({ type: 'circle_scale_x', value: val });
+    });
+    document.getElementById('circle-scale-y').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 1.0;
+      saveDevSetting('circleScaleY', val);
+      broadcast({ type: 'circle_scale_y', value: val });
+    });
+
+    // -------------------------------------------------------
+    // Build 4 UI control blocks
+    // -------------------------------------------------------
+    const container = document.getElementById('ui-layout-options-container');
+    const NUM_UIS = 4;
+
+    for (let i = 0; i < NUM_UIS; i++) {
+      const block = document.createElement('div');
+      block.className = 'ui-block';
+      block.innerHTML = `
+        <div class="ui-block-header">
+          <input type="checkbox" id="ui-active-${i}" checked />
+          Player ${i + 1}
+        </div>
+        <div class="field-row">
+          <label>X</label>
+          <input type="number" id="ui-pos-x-${i}" value="0" step="0.01" />
+        </div>
+        <div class="field-row">
+          <label>Y</label>
+          <input type="number" id="ui-pos-y-${i}" value="0" step="0.01" />
+        </div>
+        <div class="field-row">
+          <label>A</label>
+          <input type="number" id="ui-pos-a-${i}" value="0" step="0.1" min="0" max="4" />
+        </div>
+      `;
+      container.appendChild(block);
+
+      // Broadcast changes
+      document.getElementById(`ui-active-${i}`).addEventListener('change', (e) => {
+        saveDevSetting(`uiActive_${i}`, e.target.checked);
+        broadcast({ type: 'ui_active', index: i, value: e.target.checked });
+      });
+      document.getElementById(`ui-pos-x-${i}`).addEventListener('input', (e) => {
+        broadcast({ type: 'ui_x', index: i, value: parseFloat(e.target.value) || 0 });
+      });
+      document.getElementById(`ui-pos-y-${i}`).addEventListener('input', (e) => {
+        broadcast({ type: 'ui_y', index: i, value: parseFloat(e.target.value) || 0 });
+      });
+      document.getElementById(`ui-pos-a-${i}`).addEventListener('input', (e) => {
+        broadcast({ type: 'ui_a', index: i, value: isFinite(parseFloat(e.target.value)) ? parseFloat(e.target.value) : 0 });
+      });
+    }
+
+    // -------------------------------------------------------
+    // Dev Settings Persistence
+    // -------------------------------------------------------
+    let devSettings = JSON.parse(localStorage.getItem('fork-dev-settings')) || {};
+
+    function saveDevSetting(key, val) {
+      devSettings[key] = val;
+      localStorage.setItem('fork-dev-settings', JSON.stringify(devSettings));
+    }
+
+    function initDevSettings() {
+      if (devSettings.wsUrl !== undefined) document.getElementById('ws-url').value = devSettings.wsUrl;
+      if (devSettings.globalScaleX !== undefined) document.getElementById('global-scale-x').value = devSettings.globalScaleX;
+      if (devSettings.globalScaleY !== undefined) document.getElementById('global-scale-y').value = devSettings.globalScaleY;
+      if (devSettings.circleScaleX !== undefined) document.getElementById('circle-scale-x').value = devSettings.circleScaleX;
+      if (devSettings.circleScaleY !== undefined) document.getElementById('circle-scale-y').value = devSettings.circleScaleY;
+
+      for (let i = 0; i < NUM_UIS; i++) {
+        if (devSettings[`uiActive_${i}`] !== undefined) {
+          document.getElementById(`ui-active-${i}`).checked = devSettings[`uiActive_${i}`];
+        }
+      }
+    }
+    initDevSettings();
+
+    // -------------------------------------------------------
+    // TD-Repel Remote Controls
+    // -------------------------------------------------------
+    const repelSettings = JSON.parse(localStorage.getItem('td-repel-settings-v6')) || {
+      radius: 180, strength: 12000, spring: 0.08, damping: 0.92,
+      fontSize: 20, speed: 5, count: 2000, circleCount: 1, visualMode: 'matrix'
+    };
+
+    function initRepelDev() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('td-repel-mode', repelSettings.visualMode);
+      setVal('td-repel-radius', repelSettings.radius);
+      setVal('td-repel-count', repelSettings.circleCount);
+      setVal('td-repel-strength', repelSettings.strength);
+      setVal('td-repel-spring', repelSettings.spring);
+      setVal('td-repel-damping', repelSettings.damping);
+      setVal('td-repel-speed', repelSettings.speed);
+      setVal('td-repel-pcount', repelSettings.count);
+      setVal('td-repel-font', repelSettings.fontSize);
+
+      const attach = (id, key, isFloat = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', (e) => {
+          const val = isFloat ? parseFloat(e.target.value) : (e.target.value);
+          repelSettings[key] = val;
+          localStorage.setItem('td-repel-settings-v6', JSON.stringify(repelSettings));
+        });
+        // also listen to input for sliders like text so it updates smoothly
+        el.addEventListener('input', (e) => {
+          const val = isFloat ? parseFloat(e.target.value) : (e.target.value);
+          repelSettings[key] = val;
+          localStorage.setItem('td-repel-settings-v6', JSON.stringify(repelSettings));
+        });
+      };
+
+      attach('td-repel-mode', 'visualMode');
+      attach('td-repel-radius', 'radius', true);
+      attach('td-repel-count', 'circleCount', true);
+      attach('td-repel-strength', 'strength', true);
+      attach('td-repel-spring', 'spring', true);
+      attach('td-repel-damping', 'damping', true);
+      attach('td-repel-speed', 'speed', true);
+      attach('td-repel-pcount', 'count', true);
+      attach('td-repel-font', 'fontSize', true);
+    }
+    initRepelDev();
+
+  </script>
+</body>
+
+</html>

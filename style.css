@@ -1,0 +1,375 @@
+:root {
+  --bg-color: #0f1115;
+  --panel-bg: rgba(255, 255, 255, 0.03);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --text-primary: #ffffff;
+  --text-secondary: #8c909c;
+  
+  --color-r: #ff3b3b;
+  --color-g: #00e676;
+  --color-b: #3d8bff;
+  --color-off: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─────────────────────────────────────────────────────────
+   51% Attack ambient: triggered by body.corrupt-mode (added
+   in handlePhaseTransitions when phase === '51_ATTACK_VOTE').
+   ───────────────────────────────────────────────────────── */
+#corrupt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at center,
+      transparent 38%,
+      rgba(255, 28, 28, 0.35) 72%,
+      rgba(255, 12, 12, 0.85) 100%);
+  transition: opacity 0.5s ease;
+}
+body.corrupt-mode #corrupt-vignette {
+  animation: corrupt-breathe 2.2s ease-in-out infinite;
+}
+@keyframes corrupt-breathe {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+/* Red grid lines instead of white during the attack */
+body.corrupt-mode #pre-game-layer line {
+  stroke: rgba(255, 50, 50, 0.85);
+  filter: drop-shadow(0 0 4px rgba(255, 50, 50, 0.5));
+}
+/* Connection lines between UIs */
+body.corrupt-mode #connection-lines line,
+body.corrupt-mode #connection-lines path {
+  stroke: rgba(255, 50, 50, 0.7);
+}
+
+/* Strip the radial UIs down to red outlines */
+body.corrupt-mode .center-orb-svg {
+  fill: rgba(20, 0, 0, 0.6);
+  stroke: #ff2a2a;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 14px rgba(255, 60, 60, 0.55));
+}
+body.corrupt-mode .arc-opt {
+  fill: transparent;
+  stroke: #ff2a2a;
+  stroke-width: 2;
+}
+body.corrupt-mode #radial-menu-container .arc-group text {
+  fill: #ff8484;
+}
+body.corrupt-mode [id^="player-name-"],
+body.corrupt-mode [id^="phase-label-"] {
+  fill: #ff7070;
+}
+body.corrupt-mode [id^="player-balance-"] {
+  fill: #ff4040;
+}
+body.corrupt-mode [id^="player-role-icon-"] {
+  fill: #ff5050;
+}
+body.corrupt-mode [id^="role-spin-outer-"] {
+  fill: #ff2a2a;
+  opacity: 0.55;
+}
+/* Active-turn glow ring shifts to red so it doesn't look out of place */
+body.corrupt-mode [id^="active-ring-"] {
+  stroke: #ff2a2a;
+  filter: drop-shadow(0 0 16px #ff2a2a);
+}
+/* Background canvas tint */
+body.corrupt-mode .visualization-area.full-bg {
+  background: #0d0202;
+}
+
+/* Terminal-style status overlay at the screen-bottom edge.
+   Hidden until FINISH_PRE_GAME; populated by updateDevOverlay() in main.js. */
+#dev-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 22px 12px;
+  /* 180° flip to match the rest of the canvas convention (viewer faces the
+     screen-bottom). The gradient/border are swapped accordingly. */
+  transform: rotate(180deg);
+  transform-origin: center center;
+  background: linear-gradient(0deg, rgba(0,15,8,0) 0%, rgba(0,15,8,0.88) 35%);
+  border-bottom: 1px solid rgba(0, 230, 118, 0.25);
+  color: #00e676;
+  font-family: 'Fira Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+  font-size: 13px;
+  z-index: 90;
+  pointer-events: none;
+  display: none;
+  text-shadow: 0 0 6px rgba(0, 230, 118, 0.35);
+}
+.dev-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.dev-label {
+  color: rgba(0, 230, 118, 0.72);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.dev-value {
+  color: #ffffff;
+  font-weight: 800;
+  min-width: 1.5em;
+}
+.dev-sep {
+  color: rgba(0, 230, 118, 0.28);
+  padding: 0 2px;
+}
+.dev-bar {
+  width: 170px;
+  height: 10px;
+  background: rgba(0, 230, 118, 0.08);
+  border: 1px solid rgba(0, 230, 118, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+.dev-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #00e676 0%, #a7ffcf 100%);
+  width: 0;
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.6);
+  transition: width 0.35s ease-out;
+}
+.dev-log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 132px;
+  overflow: hidden;
+}
+.dev-log > div {
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dev-log > div::before {
+  content: "> ";
+  color: rgba(0, 230, 118, 0.55);
+}
+.dev-log > div:nth-child(1) { color: #b8ffd6; opacity: 1; }
+.dev-log > div:nth-child(2) { color: #6ae69a; opacity: 0.85; }
+.dev-log > div:nth-child(3) { color: #5aa876; opacity: 0.65; }
+.dev-log > div:nth-child(4) { color: #4a8a62; opacity: 0.5; }
+.dev-log > div:nth-child(5) { color: #3a6c4e; opacity: 0.4; }
+.dev-log > div:nth-child(n+6) { color: #2a4e3a; opacity: 0.3; }
+
+/* Arc wedge pop-out animation */
+.arc-group {
+  transform-box: view-box;           /* coords relative to SVG viewport */
+  transform-origin: 300px 294px;     /* center of the orb */
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity   0.25s ease;
+}
+.arc-group.arcs-active {
+  transform: scale(1);
+  opacity: 1;
+}
+
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: #000; /* full black bg */
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden; /* no scrolling */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Main UI occupies the entire window */
+.visualization-area.full-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: #000;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Developer modal hidden by default */
+.dev-modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%; max-width: 900px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.dev-modal.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.header { display: flex; justify-content: space-between; align-items: center; }
+
+.header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #fff, #a0a5b5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle { font-weight: 300; opacity: 0.7; }
+
+.status-indicator {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: var(--panel-bg); padding: 0.5rem 1rem;
+  border-radius: 99px; border: 1px solid var(--border-color);
+  font-size: 0.875rem; font-weight: 600; color: var(--text-secondary);
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.dot.disconnected { color: var(--color-r); background-color: var(--color-r); }
+.dot.connecting { color: #fabb2a; background-color: #fabb2a; animation: pulse 1s infinite; }
+.dot.connected { color: var(--color-g); background-color: var(--color-g); }
+@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  grid-template-rows: auto auto;
+  gap: 1.5rem;
+}
+
+/* --- Radial Menu CSS --- */
+
+.radial-menu-instance {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 600px; height: 600px;
+  margin-top: -300px; margin-left: -300px; /* Center it by default */
+  display: flex; justify-content: center; align-items: center;
+  transition: transform 0.1s linear;
+}
+
+.center-orb {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: var(--color-off);
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6), 0 10px 30px rgba(0,0,0,0.4);
+  z-index: 10;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex; justify-content: center; align-items: center;
+  color: #fff; cursor: pointer;
+}
+
+.center-orb:hover { transform: translate(-50%, -50%) scale(1.05); }
+
+.glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 100%; height: 100%; border-radius: 50%; background: inherit;
+  filter: blur(40px); opacity: 0.6; z-index: 1;
+  transition: all 0.5s;
+}
+
+.footprints {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; z-index: 20; transform: rotate(-10deg);
+}
+
+.footprints svg { width: 22px; height: 44px; fill: currentColor; }
+.foot-left { transform: translateY(12px); }
+
+.radial-item {
+  position: absolute;
+  padding: 15px;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--s, 1));
+  display: flex; justify-content: center; align-items: center;
+  cursor: pointer; z-index: 5;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease;
+  color: rgba(255,255,255,0.6); font-weight: 800; font-size: 1.25rem; letter-spacing: 2px;
+}
+
+.radial-item:hover, .radial-item.hovering { 
+  --s: 1.1; 
+  color: rgba(255,255,255,0.8); 
+}
+
+.item-text { 
+  display: inline-block;
+  position: relative;
+  text-transform: uppercase; 
+  white-space: nowrap;
+}
+
+.item-text::before {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  color: var(--color-g); /* green */
+  overflow: hidden;
+  white-space: nowrap;
+  transition: width 0.3s ease; 
+}
+
+.radial-item.hovering .item-text::before {
+  width: 100%;
+  transition: width 2s linear;
+}
+
+/* Panels */
+.glass {
+  background: var(--panel-bg); border: 1px solid var(--border-color);
+  border-radius: 20px; padding: 1.5rem; backdrop-filter: blur(20px);
+}
+
+.settings-panel { display: flex; flex-direction: column; gap: 1rem; }
+.settings-panel h3 { font-size: 1.1rem; font-weight: 600; }
+.input-group { display: flex; gap: 0.5rem; }
+.input-group input {
+  flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
+  color: #fff; padding: 0.75rem 1rem; border-radius: 8px; font-family: monospace; outline: none; transition: border-color 0.2s;
+}
+.input-group input:focus { border-color: rgba(255,255,255,0.3); }
+.input-group button {
+  background: #fff; color: #000; border: none; padding: 0.75rem 1.25rem;
+  border-radius: 8px; font-weight: 600; font-family: inherit; cursor: pointer; transition: transform 0.1s, background 0.2s;
+}
+.input-group button:hover { background: #e0e0e0; }
+.input-group button:active { transform: scale(0.96); }
+.hint { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; opacity: 0.7; }
+
+@media (max-width: 768px) {
+  .main-content { grid-template-columns: 1fr; }
+  .visualization-area { min-height: 380px; }
+}
